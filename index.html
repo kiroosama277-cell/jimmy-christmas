@@ -1298,10 +1298,14 @@ hint.textContent='♪ Touche pour le son';
 hint.style.cssText='position:absolute;left:50%;bottom:3%;translate:-50% 0;z-index:1;font:300 3.4cqw "Cormorant Garamond",serif;letter-spacing:.12em;color:#fff3da;opacity:0;pointer-events:none;transition:opacity 1s;text-shadow:0 0 2cqw #000';
 s.appendChild(hint);
 const sync=()=>{$('m').textContent=v.muted?'🔇':'🔊';hint.style.opacity=v.muted?.85:0};
-function unlock(){v.muted=false;play();sync();if(!v.muted)for(const k of ['pointerdown','touchstart','keydown','click'])removeEventListener(k,unlock,true)}
-v.muted=false;v.play().then(sync).catch(()=>{v.muted=true;play();sync()});
-for(const k of ['pointerdown','touchstart','keydown','click'])addEventListener(k,unlock,true);
-$('m').onclick=e=>{e.stopPropagation();v.muted=!v.muted;sync()};
+const UK=['pointerdown','pointerup','mousedown','touchstart','touchend','keydown','click'];
+const noUnlock=()=>{for(const k of UK)removeEventListener(k,unlock,true)};
+const soundOn=()=>{sync();if(!v.muted&&!v.paused)noUnlock()};
+const soundOff=()=>{v.muted=true;play();sync()};
+function unlock(e){if(e&&e.target&&e.target.closest&&e.target.closest('#m'))return;v.muted=false;v.play().then(soundOn).catch(soundOff)}
+v.muted=false;v.play().then(soundOn).catch(soundOff);
+for(const k of UK)addEventListener(k,unlock,true);
+$('m').onclick=e=>{e.stopPropagation();noUnlock();v.muted=!v.muted;sync()};
 
 
 /* the letter travels from the table to the middle of the screen and opens by itself */
